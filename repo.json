@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "kairo.repo.v1",
+  "id": "kairo-source-repo-mangago",
+  "name": "Kairo Mangago Source Repo",
+  "description": "Experimental Kairo declarative source repo for Mangago. Requires live selector verification before production use.",
+  "homepage": "https://mangago.me/",
+  "maintainer": {
+    "name": "Ada",
+    "handle": "@shirruy99"
+  },
+  "defaultIndex": "index.min.json",
+  "safety": {
+    "noBypass": true,
+    "noMassDownload": true,
+    "respectRobotsTxt": true,
+    "requiresAuthorizedUse": true
+  },
+  "sources": [
+    {
+      "id": "mangago.me",
+      "name": "Mangago",
+      "lang": "en",
+      "baseUrl": "https://mangago.me",
+      "sourceDefinition": "sources/mangago.me.yaml",
+      "sourceDefinitionJson": "sources/mangago.me.json",
+      "icon": null,
+      "version": 1,
+      "status": "experimental",
+      "enabled": true,
+      "adultContent": true,
+      "verificationStatus": "needs-live-selector-verification",
+      "capabilities": [
+        "search",
+        "mangaDetails",
+        "chapterList",
+        "pageList"
+      ]
+    }
+  ]
+}

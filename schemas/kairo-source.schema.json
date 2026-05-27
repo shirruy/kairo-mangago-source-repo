@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kairo.local/schemas/kairo-source.schema.json",
+  "title": "Kairo Declarative Source",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "lang",
+    "baseUrl",
+    "version",
+    "enabled",
+    "capabilities",
+    "routes"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "kairo.source.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "minLength": 2 },
+    "baseUrl": { "type": "string", "format": "uri" },
+    "version": { "type": "integer", "minimum": 1 },
+    "enabled": { "type": "boolean" },
+    "adultContent": { "type": "boolean" },
+    "status": { "enum": ["experimental", "stable", "disabled"] },
+    "verificationStatus": { "type": "string" },
+    "capabilities": {
+      "type": "object",
+      "required": ["search", "mangaDetails", "chapterList", "pageList"],
+      "properties": {
+        "search": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "latest": { "type": "boolean" },
+        "mangaDetails": { "type": "boolean" },
+        "chapterList": { "type": "boolean" },
+        "pageList": { "type": "boolean" }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "required": ["search", "mangaDetails", "chapterList", "pageList"]
+    }
+  }
+}

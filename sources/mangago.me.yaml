@@ -1,0 +1,228 @@
+# Kairo declarative source definition
+# Source: https://mangago.me/
+# Status: EXPERIMENTAL. Live selectors must be verified before production use.
+
+schemaVersion: kairo.source.v1
+id: mangago.me
+name: Mangago
+lang: en
+baseUrl: https://mangago.me
+version: 1
+status: experimental
+enabled: true
+adultContent: true
+verificationStatus: needs-live-selector-verification
+
+safety:
+  requiresAuthorizedUse: true
+  respectRobotsTxt: true
+  noBypass: true
+  noMassDownload: true
+  notes:
+    - Do not bypass captcha, Cloudflare, login walls, paywalls, or access controls.
+    - Use only public pages that the user is authorized to access.
+    - Keep request rate low and cache aggressively.
+
+network:
+  userAgent: KairoReader/1.0 (+admin-configured-source; contact-admin)
+  timeoutMs: 15000
+  retry:
+    maxAttempts: 1
+    retryOnStatus: [408, 429, 500, 502, 503, 504]
+  rateLimit:
+    requestsPerMinute: 8
+    concurrency: 1
+  cache:
+    searchTtlSeconds: 900
+    detailsTtlSeconds: 3600
+    chaptersTtlSeconds: 1800
+    pagesTtlSeconds: 3600
+  blockedBehaviors:
+    - cloudflare-bypass
+    - captcha-solver
+    - login-wall-bypass
+    - paywall-bypass
+    - bulk-download
+    - credential-sharing
+
+normalization:
+  sourceIdStrategy: raw-id-only
+  stripNamespaceBeforeProviderRequest: true
+  url:
+    resolveRelativeAgainst: baseUrl
+    keepQueryString: true
+    stripTrackingParams: true
+    trackingParams:
+      - utm_source
+      - utm_medium
+      - utm_campaign
+      - fbclid
+      - gclid
+  image:
+    lazyAttributes:
+      - data-src
+      - data-original
+      - data-lazy-src
+      - srcset
+      - src
+    allowedSchemes:
+      - https
+
+capabilities:
+  search: true
+  popular: false
+  latest: false
+  mangaDetails: true
+  chapterList: true
+  pageList: true
+
+routes:
+  # WARNING: This search path is a common candidate pattern and must be verified.
+  search:
+    method: GET
+    path: /r/l_search/
+    query:
+      name: "{{ query }}"
+      page: "{{ page | default: 1 }}"
+    parse:
+      # TODO: Replace with verified live selector.
+      itemSelectorCandidates:
+        - ".manga-list-4-list > li"
+        - ".manga-list li"
+        - ".updates .item"
+        - "a[href*='/read-manga/']"
+      fields:
+        title:
+          selectorCandidates:
+            - "a[title]"
+            - ".title a"
+            - "a"
+          attr: title
+          fallbackText: true
+        url:
+          selectorCandidates:
+            - "a[href]"
+          attr: href
+          normalize: absoluteUrl
+        thumbnail:
+          selectorCandidates:
+            - "img[data-src]"
+            - "img[data-original]"
+            - "img[src]"
+          attrCandidates:
+            - data-src
+            - data-original
+            - src
+          normalize: absoluteUrl
+        summary:
+          selectorCandidates:
+            - ".summary"
+            - ".desc"
+            - "p"
+          text: true
+    resultShape:
+      required: [title, url]
+      optional: [thumbnail, summary]
+
+  mangaDetails:
+    method: GET
+    pathFromUrl: "{{ manga.url }}"
+    parse:
+      title:
+        selectorCandidates:
+          - "h1"
+          - ".manga-title"
+          - ".story-title"
+        text: true
+      cover:
+        selectorCandidates:
+          - ".manga img[data-src]"
+          - ".cover img"
+          - "img[data-original]"
+          - "img[src]"
+        attrCandidates:
+          - data-src
+          - data-original
+          - src
+        normalize: absoluteUrl
+      description:
+        selectorCandidates:
+          - ".manga-description"
+          - ".summary"
+          - "#summary"
+          - ".panel-story-info-description"
+        text: true
+      authors:
+        selectorCandidates:
+          - "a[href*='/people/']"
+          - "a[href*='/author/']"
+        listText: true
+      genres:
+        selectorCandidates:
+          - "a[href*='/genre/']"
+        listText: true
+      status:
+        selectorCandidates:
+          - ".status"
+          - "li:contains('Status')"
+        text: true
+
+  chapterList:
+    method: GET
+    pathFromUrl: "{{ manga.url }}"
+    parse:
+      itemSelectorCandidates:
+        - "a[href*='/read-manga/'][href*='/chapter']"
+        - ".chapter-list a[href]"
+        - ".chapters a[href]"
+        - "a[href*='chapter']"
+      fields:
+        name:
+          selector: self
+          text: true
+        url:
+          selector: self
+          attr: href
+          normalize: absoluteUrl
+        uploadedAt:
+          selectorCandidates:
+            - ".date"
+            - "time"
+          attrCandidates:
+            - datetime
+          fallbackText: true
+      sort:
+        by: naturalChapterNumber
+        order: asc
+
+  pageList:
+    method: GET
+    pathFromUrl: "{{ chapter.url }}"
+    parse:
+      # TODO: Verify if pages are inline, lazy-loaded, or resolved through a chapter navigation endpoint.
+      imageSelectorCandidates:
+        - ".read_img img"
+        - ".chapter-content img"
+        - "#viewer img"
+        - "img[data-src]"
+        - "img[data-original]"
+        - "img[src]"
+      imageAttrCandidates:
+        - data-src
+        - data-original
+        - data-lazy-src
+        - srcset
+        - src
+      normalize: absoluteUrl
+      postProcess:
+        removeDuplicateUrls: true
+        keepImageOrder: true
+        rejectTinyPlaceholders: true
+        rejectDataUris: true
+
+healthCheck:
+  method: GET
+  path: /
+  expectedStatus: [200, 301, 302, 403]
+  notes:
+    - 403 can mean anti-bot protection. Kairo should show the source as reachable-but-protected, not silently hide it.

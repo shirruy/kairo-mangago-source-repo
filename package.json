@@ -1,0 +1,23 @@
+{
+  "name": "kairo-mangago-source-repo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kairo declarative source repository scaffold for Mangago with safe validation defaults.",
+  "type": "module",
+  "scripts": {
+    "normalize": "node scripts/normalize-source.mjs",
+    "build": "node scripts/normalize-source.mjs && node scripts/build-index.mjs",
+    "validate": "node scripts/normalize-source.mjs && node scripts/validate.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "kairo",
+    "source-repo",
+    "manga-reader",
+    "declarative-source"
+  ],
+  "devDependencies": {}
+}

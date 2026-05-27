@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "kairo.source.v1",
+  "id": "mangago.me",
+  "name": "Mangago",
+  "lang": "en",
+  "baseUrl": "https://mangago.me",
+  "version": 1,
+  "status": "experimental",
+  "enabled": true,
+  "adultContent": true,
+  "verificationStatus": "needs-live-selector-verification",
+  "safety": {
+    "requiresAuthorizedUse": true,
+    "respectRobotsTxt": true,
+    "noBypass": true,
+    "noMassDownload": true
+  },
+  "network": {
+    "timeoutMs": 15000,
+    "rateLimit": {
+      "requestsPerMinute": 8,
+      "concurrency": 1
+    }
+  },
+  "capabilities": {
+    "search": true,
+    "popular": false,
+    "latest": false,
+    "mangaDetails": true,
+    "chapterList": true,
+    "pageList": true
+  },
+  "routes": {
+    "search": {
+      "method": "GET",
+      "path": "/r/l_search/"
+    },
+    "mangaDetails": {
+      "method": "GET",
+      "pathFromUrl": "{{ manga.url }}"
+    },
+    "chapterList": {
+      "method": "GET",
+      "pathFromUrl": "{{ manga.url }}"
+    },
+    "pageList": {
+      "method": "GET",
+      "pathFromUrl": "{{ chapter.url }}"
+    }
+  },
+  "healthCheck": {
+    "method": "GET",
+    "path": "/",
+    "expectedStatus": [
+      200,
+      301,
+      302,
+      403
+    ]
+  }
+}
